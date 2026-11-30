@@ -1,0 +1,22 @@
+name: Setup (descompactar projeto)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descompactar e commitar
+        run: |
+          unzip -o open-nomad-base.zip
+          rm open-nomad-base.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Adiciona projeto base (compass + battery)"
+          git push
