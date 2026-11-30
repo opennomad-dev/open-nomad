@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "open-nomad"
-include(":app", ":compass", ":battery")
+include(":app", ":core", ":compass", ":battery")

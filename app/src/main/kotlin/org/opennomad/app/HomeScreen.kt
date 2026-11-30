@@ -23,6 +23,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.opennomad.battery.BatteryViewModel
+import org.opennomad.core.DefaultCatalog
+import org.opennomad.core.DownloadViewModel
 import org.opennomad.compass.CompassViewModel
 
 /**
@@ -34,6 +36,9 @@ fun HomeScreen() {
     val context = LocalContext.current
     val compassVm: CompassViewModel = viewModel(factory = CompassViewModel.factory(context))
     val batteryVm: BatteryViewModel = viewModel(factory = BatteryViewModel.factory(context))
+    val downloadsVm: DownloadViewModel =
+        viewModel(factory = DownloadViewModel.factory(context, DefaultCatalog.modules))
+    val downloads by downloadsVm.state.collectAsStateWithLifecycle()
     val compass by compassVm.state.collectAsStateWithLifecycle()
     val battery by batteryVm.state.collectAsStateWithLifecycle()
 
@@ -98,5 +103,12 @@ fun HomeScreen() {
                 Text("Duração estimada: coletando dados (alguns minutos)...")
             }
         }
+
+        DownloadsSection(
+            state = downloads,
+            onStart = downloadsVm::start,
+            onPause = downloadsVm::pause,
+            onDelete = downloadsVm::delete
+        )
     }
 }
