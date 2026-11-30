@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -26,6 +30,7 @@ import org.opennomad.battery.BatteryViewModel
 import org.opennomad.core.DefaultCatalog
 import org.opennomad.core.DownloadViewModel
 import org.opennomad.compass.CompassViewModel
+import org.opennomad.survival.SurvivalViewModel
 
 /**
  * TELA DE TESTE. Só observa o estado e chama ações. Sem lógica.
@@ -39,6 +44,9 @@ fun HomeScreen() {
     val downloadsVm: DownloadViewModel =
         viewModel(factory = DownloadViewModel.factory(context, DefaultCatalog.modules))
     val downloads by downloadsVm.state.collectAsStateWithLifecycle()
+    val survivalVm: SurvivalViewModel = viewModel(factory = SurvivalViewModel.factory(context))
+    val survival by survivalVm.state.collectAsStateWithLifecycle()
+    var showGuide by rememberSaveable { mutableStateOf(false) }
     val compass by compassVm.state.collectAsStateWithLifecycle()
     val battery by batteryVm.state.collectAsStateWithLifecycle()
 
@@ -57,7 +65,16 @@ fun HomeScreen() {
         }
     }
 
-    Column(
+    if (showGuide) {
+        SurvivalScreen(
+            state = survival,
+            onQueryChange = survivalVm::onQueryChange,
+            onOpenChapter = survivalVm::openChapter,
+            onCloseChapter = survivalVm::closeChapter,
+            onToggleCheck = survivalVm::toggleCheck,
+            onExit = { showGuide = false }
+        )
+    } else Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
@@ -66,6 +83,7 @@ fun HomeScreen() {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text("Open Nomad", style = MaterialTheme.typography.headlineMedium)
+        Button(onClick = { showGuide = true }) { Text("Guia de sobrevivência") }
 
         Text("Bússola", style = MaterialTheme.typography.titleLarge)
         if (!compass.isCompassAvailable) {
